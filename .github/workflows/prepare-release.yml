@@ -12,14 +12,14 @@ on:
         default: r01
         required: true
         type: string
-  schedule:
-    - cron: '25 6 * * 1'
 
 permissions:
   contents: write
   pull-requests: write
 
-concurrency: prepare-release
+concurrency:
+  group: prepare-release
+  cancel-in-progress: false
 
 jobs:
   prepare:
