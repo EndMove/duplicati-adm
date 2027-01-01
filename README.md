@@ -1,6 +1,6 @@
 # duplicati-adm
 
-__Duplicati version__: _`2.4.1.0`_
+__Duplicati version__: _`2.4.1.2`_
 
 ![GitHub license](https://img.shields.io/badge/license-GPL--3.0-%23fe7d37) ![GitHub last commit](https://img.shields.io/github/last-commit/EndMove/duplicati-adm)
 
