@@ -1,0 +1,57 @@
+name: Publish release
+
+on:
+  workflow_dispatch:
+    inputs:
+      prerelease:
+        description: Publish as a GitHub pre-release
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency: publish-release
+
+jobs:
+  build:
+    if: >-
+      github.repository == 'EndMove/duplicati-adm' && github.ref == 'refs/heads/master' &&
+      github.actor == 'EndMove' && github.triggering_actor == 'EndMove'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Build both packages
+        run: python3 scripts/build-package.py
+      - name: Run packaged hooks without sibling libraries
+        run: sh scripts/test-lifecycle.sh dist/*_x86-64.apk
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: release-packages
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: release-packages
+          path: dist
+      - name: Verify and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          version=$(jq -r '.general.version' CONTROL/config.json)
+          if [[ -n "$(git ls-remote --tags origin "refs/tags/$version")" ]]; then
+            echo "Tag $version already exists; refusing to replace it." >&2
+            exit 1
+          fi
+          cd dist
+          sha256sum --check SHA256SUMS
+          gh release create "$version" *.apk SHA256SUMS --target "$GITHUB_SHA" \
+            --title "Duplicati $version for ADM" --generate-notes --draft --prerelease="$PRERELEASE"
+          gh release edit "$version" --draft=false

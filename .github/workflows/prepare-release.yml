@@ -1,0 +1,57 @@
+name: Prepare release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Duplicati stable version (e.g. 2.4.1.2 or latest)
+        required: true
+        type: string
+      revision:
+        description: ASUSTOR revision
+        default: r01
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: prepare-release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: >-
+      github.repository == 'EndMove/duplicati-adm' && github.ref == 'refs/heads/master' &&
+      (github.event_name == 'schedule' || (github.actor == 'EndMove' && github.triggering_actor == 'EndMove'))
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Prepare version and open a review PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version || 'latest' }}
+          REVISION: ${{ inputs.revision || 'r01' }}
+        run: |
+          current=$(jq -r '.general.version' CONTROL/config.json)
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            # Keep the first release and any pending local revision under maintainer control.
+            if ! gh release view "$current" --json isDraft --jq '.isDraft' | grep -qx false; then exit 0; fi
+          fi
+          next=$(python3 scripts/prepare-release.py "$VERSION" --revision "$REVISION")
+          if [[ "$GITHUB_EVENT_NAME" == schedule && "${next%.r*}" == "${current%.r*}" ]]; then exit 0; fi
+          if git diff --quiet; then exit 0; fi
+          branch="release/$next"
+          if [[ -z "$(git ls-remote --heads origin "refs/heads/$branch")" ]]; then
+            git switch -c "$branch"
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add CONTROL/config.json CONTROL/changelog.txt README.md duplicati_version scripts/upstream-sha256.json
+            git commit -m "feat($next): update Duplicati"
+            git push origin "$branch"
+          fi
+          if [[ -z "$(gh pr list --head "$branch" --base master --json number --jq '.[].number')" ]]; then
+            gh pr create --head "$branch" --base master --title "Release $next" --body "Prepare Duplicati $next for ADM."
+          fi
