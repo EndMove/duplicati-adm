@@ -10,6 +10,7 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 API = "https://api.github.com/repos/duplicati/duplicati/releases"
+RELEASE = "https://github.com/duplicati/duplicati/releases/tag/v"
 
 
 def fetch(path):
@@ -71,9 +72,15 @@ def prepare(version, revision):
     ROOT / "scripts/upstream-sha256.json": json.dumps(digests, indent=2) + "\n",
     readme: text,
   }
+
   if old_version != new_version:
     changelog = ROOT / "CONTROL/changelog.txt"
-    files[changelog] = f"{new_version}: Package Duplicati {upstream}.\n" + changelog.read_text(encoding="utf-8")
+    release_url = f"{RELEASE}{tag}"
+    entry = (
+      f"Version {new_version}\n"
+      f"- Update Duplicati to {upstream}, release notes ({release_url}).\n\n"
+    )
+    files[changelog] = entry + changelog.read_text(encoding="utf-8")
   for path, content in files.items():
     path.write_text(content, encoding="utf-8", newline="\n")
   return new_version
