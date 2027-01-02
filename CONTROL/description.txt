@@ -1,3 +1,11 @@
-[BETA TEST] Duplicati backs up NAS files to local or remote storage. Manage backups and restore files from its web interface.
+BETA - Duplicati for ADM
 
-First sign-in: as an administrator, open your own Home in ADM File Explorer and copy the password from @Duplicati-Backup.txt. Sign in to Duplicati and change it in Settings.
+Schedule backups of your NAS files to local or remote storage and restore files from Duplicati's web interface. This application replaces my previous Duplicati app: https://www.asustor.com/fr/app_central/app_detail?id=1446&type=
+
+Migrating from the previous application? Follow the guide: https://github.com/EndMove/duplicati-adm/blob/master/docs/migration.md#migrate-to-duplicati-for-adm
+
+First sign-in: as an administrator, open your own Home in ADM File Explorer and copy the password from @Duplicati.txt. Sign in to Duplicati and change it in Settings.
+
+For HTTPS access, use the reverse proxy built into ADM or another reverse proxy. Point it to Duplicati's HTTP service on port 3210 and use the proxy's HTTPS address instead of exposing that port directly.
+
+Application support: https://github.com/EndMove/duplicati-adm/issues or contact me at <contact@endmove.eu> (I do not provide support for Duplicati itself).
