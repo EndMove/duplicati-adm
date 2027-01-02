@@ -1,1 +1,4 @@
+Version 2.4.1.0.r02
+- fix: mis related to backup event on uninstallation + add docs & descriptions
+
 Initial package for x86-64 and arm64.
