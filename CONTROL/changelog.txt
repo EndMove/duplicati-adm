@@ -1,1 +1,4 @@
+Version 2.4.1.0.r02
+- Update Duplicati to 2.4.1.0, release notes (https://github.com/duplicati/duplicati/releases/tag/v2.4.1.0_stable_2026-10-29).
+
 Initial package for x86-64 and arm64.

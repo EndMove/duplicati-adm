@@ -2,7 +2,7 @@
   "general":{
     "package":"duplicati-backup",
     "name":"Duplicati",
-    "version":"2.4.1.0.r01",
+    "version":"2.4.1.0.r02",
     "developer":"Duplicati",
     "maintainer":"EndMove",
     "email":"contact@endmove.eu",
