@@ -4,11 +4,11 @@ ADM runs the hooks below for the `duplicati-backup` package.
 
 # What survives removal?
 
-| Location beside the package on the installation volume | Contents                                                                             |
-|--------------------------------------------------------|--------------------------------------------------------------------------------------|
-| `.duplicati-backup-state/data/`                        | Live server configuration, jobs and local backup databases stored there by Duplicati |
-| `.duplicati-backup-state/settings.key`                 | Key needed to read the encrypted settings                                            |
-| `.duplicati-backup-state.tar`                          | Latest completed pre-upgrade or pre-uninstall copy of `data/` and `settings.key`     |
+| Location beside the package on the installation volume | Contents                                                                                                                        |
+|--------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------|
+| `.duplicati-backup-state/data/`                        | Live server configuration, jobs and local backup databases stored there by Duplicati                                            |
+| `.duplicati-backup-state/settings.key`                 | Key needed to read the encrypted settings                                                                                       |
+| `.duplicati-backup-state.tar`                          | Last pre-upgrade copy of `data/` and `settings.key`; `backup-info.txt` records the installed package version before the upgrade |
 
 `lib/config-backup.sh` is a helper used by the hooks, not an additional ADM event. It creates a private temporary archive, checks that it can be read, then renames it into place. A failed copy returns an error and leaves the previous archive intact. No archive is made for an app that has never initialized its database.
 

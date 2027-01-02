@@ -33,17 +33,17 @@ __:warning: This application is not an Android application !__
 
 The application stores its databases and settings encryption key in `/volume1/.@plugins/AppCentral/.duplicati-backup-state`, beside the package directory on the installation volume.
 
-Before an upgrade or uninstall, the stopped service's configuration is saved to `.duplicati-backup-state.tar` on the same volume. Reinstalling on that volume reuses the live configuration, or restores the archive if the live folder is missing.
+Before an upgrade, the stopped service's configuration is saved to `.duplicati-backup-state.tar` on the same volume. The archive's `backup-info.txt` records the package version before the upgrade. Uninstalling leaves the live configuration and any existing archive in place. Reinstalling on that volume reuses the live configuration, or restores the archive if the live folder is missing.
 
 ## Configuration
 
-1. Sign in to ADM as a local administrator. Open **File Explorer -> Home** (your personal folder), open `@Duplicati-Backup.txt` and copy the password. Each local administrator with a personal folder receives a private copy for first sign-in.
+1. Sign in to ADM as a local administrator. Open **File Explorer -> Home** (your personal folder), open `@Duplicati.txt` and copy the password. Each local administrator with a personal folder receives a private copy for first sign-in.
 2. Open **Duplicati** from the ADM desktop and paste the password to sign in.
-3. Open **Settings** in Duplicati, choose your own password and save it. After signing in with your new password, delete `@Duplicati-Backup.txt` from File Explorer.
+3. Open **Settings** in Duplicati, choose your own password and save it. After signing in with your new password, delete `@Duplicati.txt` from File Explorer.
 
 ## How to update Duplicati for ADM ?
 
-Install the newer `duplicati-backup` APK over the installed version in App Central or by downloading it manually on GitHub's Release section. The App do a self backup of itself right before being upgraded or uninstalled.
+Install the newer `duplicati-backup` APK over the installed version in App Central, or download it from GitHub Releases and use Manual Installation.
 
 For maintainers: [prepare and build a release locally or with GitHub Actions](docs/releases.md).
 

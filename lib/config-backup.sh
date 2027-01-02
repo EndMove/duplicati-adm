@@ -31,11 +31,13 @@ backup_config() (
     fi
   done
   # Stage beside the final archive: an interrupted copy must not replace a good one.
-  temporary=$(mktemp "$backup.XXXXXX")
-  trap 'rm -f "$temporary"' EXIT
-  tar -cf "$temporary" -C "$state" data settings.key
-  tar -tf "$temporary" >/dev/null
-  mv -f "$temporary" "$backup"
+  temporary=$(mktemp -d "$backup.XXXXXX")
+  trap 'rm -rf "$temporary"' EXIT
+  cp -al "$state/data" "$state/settings.key" "$temporary/"
+  printf 'package_version=%s\n' "$APKG_PKG_INST_VER" > "$temporary/backup-info.txt"
+  tar -cf "$temporary/config.tar" -C "$temporary" data settings.key backup-info.txt
+  tar -tf "$temporary/config.tar" >/dev/null
+  mv -f "$temporary/config.tar" "$backup"
   adm_log 0 "Configuration backup saved before $APKG_PKG_STATUS."
 )
 
@@ -53,7 +55,7 @@ restore_config_if_missing() (
   [ -f "$backup" ] || return 0
   temporary=$(mktemp -d "$state.restore.XXXXXX")
   trap 'rm -rf "$temporary"' EXIT
-  tar -xf "$backup" -C "$temporary"
+  tar -xf "$backup" -C "$temporary" data settings.key
   [ -s "$temporary/$database" ] && [ -s "$temporary/settings.key" ] || exit 1
   mv "$temporary" "$state"
   adm_log 0 "Missing configuration restored from the recovery archive."
