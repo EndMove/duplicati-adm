@@ -32,7 +32,7 @@ publish_initial_password() (
     printf '\n' >> "$file"
     chmod 600 "$file"
     chown "$(id -u "$account")" "$file"
-    mv -fT "$file" "$directory/@Duplicati-Backup.txt"
+    mv -fT "$file" "$directory/@Duplicati.txt"
     delivered=1
     file=$(mktemp "$personal_homes/.duplicati-password.XXXXXX")
   done

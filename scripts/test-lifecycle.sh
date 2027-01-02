@@ -49,6 +49,7 @@ run_test() (
   volume="$work/$name/test volume"
   mkdir -p "$volume"
   export APKG_PKG_DIR="$volume/duplicati-backup"
+  export APKG_PKG_INST_VER=2.4.1.0.r01 APKG_PKG_VER=2.4.1.2.r01
   export TEST_JOURNAL="$volume/events"
   state="$volume/.duplicati-backup-state"
   backup="$volume/.duplicati-backup-state.tar"
@@ -113,6 +114,7 @@ upgrade_archives_jobs_and_key_but_not_temporary_files() {
   tar -xf "$backup" -C "$volume/extracted"
   diff -r "$state/data" "$volume/extracted/data"
   cmp "$state/settings.key" "$volume/extracted/settings.key"
+  grep -Fxq "package_version=$APKG_PKG_INST_VER" "$volume/extracted/backup-info.txt"
   [ ! -e "$volume/extracted/tmp" ]
   [ ! -e "$volume/extracted/server.log" ]
   expect_event 0 "Configuration backup saved before upgrade."
@@ -125,17 +127,17 @@ uninstall_and_reinstall_preserve_live_configuration() {
 
   # Act: uninstall, simulate ADM removing the package, then reinstall.
   hook uninstall pre-uninstall
+  sh "$control/start-stop.sh" stop
   rmdir "$APKG_PKG_DIR"
   hook uninstall post-uninstall
   hook install pre-install
   mkdir "$APKG_PKG_DIR"
   hook install post-install
 
-  # Assert: both the original live configuration and its archive survived.
+  # Assert: reinstall reuses the original configuration without an archive.
   grep -qx 'saved job' "$state/data/Duplicati-server.sqlite"
   grep -qx 'private-test-key' "$state/settings.key"
-  [ -s "$backup" ]
-  expect_event 0 "Configuration backup saved before uninstall."
+  [ ! -e "$backup" ]
 }
 
 reinstall_prefers_live_jobs_over_an_older_archive() {
@@ -152,9 +154,9 @@ reinstall_prefers_live_jobs_over_an_older_archive() {
 }
 
 reinstall_restores_a_missing_configuration() {
-  # Arrange: only the uninstall archive is available at the expected location.
+  # Arrange: only the pre-upgrade archive is available at the expected location.
   seed_configuration
-  hook uninstall pre-uninstall
+  hook upgrade pre-install
   mv "$state" "$volume/original"
 
   # Act: let the reinstall hook recover the state directory.
@@ -163,6 +165,7 @@ reinstall_restores_a_missing_configuration() {
   # Assert: jobs, history and key are recovered together.
   diff -r "$volume/original/data" "$state/data"
   cmp "$volume/original/settings.key" "$state/settings.key"
+  [ ! -e "$state/backup-info.txt" ]
   expect_event 0 "Missing configuration restored from the recovery archive."
 }
 
@@ -173,12 +176,12 @@ incomplete_state_cannot_replace_the_last_backup() {
   cp "$backup" "$volume/known-good.tar"
   rm "$state/settings.key"
 
-  # Act: request a new backup on uninstall.
-  expect_failure hook uninstall pre-uninstall
+  # Act: request a new backup on the next upgrade.
+  expect_failure hook upgrade pre-install
 
   # Assert: the good archive is untouched and ADM reports the failed operation.
   cmp "$volume/known-good.tar" "$backup"
-  expect_event 2 "Pre-uninstall configuration backup failed. Check the service, database, settings key and free space."
+  expect_event 2 "Pre-upgrade configuration backup failed. Check the service, database, settings key and free space."
 }
 
 incomplete_live_state_is_not_silently_restored() {
